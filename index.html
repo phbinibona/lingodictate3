@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LingoTotal · Listen and rebuild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#1267d6; --primary-dark:#084ca8; --primary-light:#e8f2ff;
+      --accent:#25b7d3; --success:#198754; --danger:#c83d4f;
+      --ink:#172033; --muted:#5f6b7a; --surface:#fff; --soft:#f5f8fc;
+      --border:#d9e2ef; --shadow:0 10px 28px rgba(26,69,120,.12);
+      --radius:18px; --radius-sm:11px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:'Quicksand',sans-serif; color:var(--ink);
+      background:linear-gradient(180deg,#eaf3ff 0,#f6f9fd 260px,#f3f6fa 100%);
+      line-height:1.55;
+    }
+    button,input,select{font:inherit}
+    .banner{
+      position:sticky; top:0; z-index:100; display:flex; align-items:center;
+      justify-content:space-between; gap:18px; min-height:82px;
+      padding:12px clamp(14px,3vw,34px);
+      background:linear-gradient(135deg,#084ca8,#1267d6 58%,#25b7d3);
+      color:#fff; box-shadow:0 3px 14px rgba(8,76,168,.25);
+    }
+    .brand-wrap{display:flex;align-items:center;gap:12px;min-width:210px}
+    .brand-mark{
+      width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+      background:#fff;color:var(--primary);font-weight:800;font-size:1.05rem;
+      box-shadow:0 6px 14px rgba(0,0,0,.18)
+    }
+    .brand{font-size:1.35rem;font-weight:800;letter-spacing:.055em}
+    .tagline{font-size:.78rem;opacity:.9}
+    .language-controls{display:flex;align-items:end;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+    .language-field{display:flex;flex-direction:column;gap:3px}
+    .language-field label{font-size:.7rem;font-weight:700;opacity:.92;margin:0}
+    .language-field select{
+      min-width:150px;padding:8px 34px 8px 10px;border:1px solid rgba(255,255,255,.55);
+      border-radius:9px;background:#fff;color:#172033;font-weight:600;cursor:pointer
+    }
+    .page{width:min(760px,calc(100% - 22px));margin:20px auto 40px}
+    .panel{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:clamp(16px,3vw,28px);margin-bottom:18px
+    }
+    .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff,#edf5ff)}
+    .hero:before{
+      content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+      right:-75px;top:-80px;background:rgba(37,183,211,.14)
+    }
+    h1{margin:0 0 9px;font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.16}
+    .hero p{margin:0;color:var(--muted);max-width:650px}
+    .section-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+    .number{
+      width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;
+      background:var(--primary);color:#fff;font-weight:800
+    }
+    .section-title{font-size:1.16rem;font-weight:800}
+    label{display:block;margin-bottom:6px;font-weight:700}
+    input[type=text]{
+      width:100%;min-height:48px;padding:11px 13px;border:2px solid var(--border);
+      border-radius:var(--radius-sm);background:#fff;color:var(--ink);transition:.2s
+    }
+    input[type=text]:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px rgba(18,103,214,.13)}
+    #themeInput.attention{border-color:var(--accent);animation:pulse 1.4s infinite}
+    @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(37,183,211,0)}0%,100%{box-shadow:0 0 0 0 rgba(37,183,211,.35)}}
+    .level-grid,.example-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+    .example-grid{grid-template-columns:repeat(4,1fr)}
+    .choice{
+      padding:11px 8px;border:2px solid var(--border);border-radius:10px;background:#fff;
+      color:var(--ink);font-weight:700;cursor:pointer;transition:.2s
+    }
+    .choice:hover,.choice.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+    .helper{margin-top:14px;color:var(--muted);font-size:.88rem}
+    .primary-btn,.secondary-btn,.sound-btn{
+      border:0;border-radius:11px;padding:13px 18px;font-weight:800;cursor:pointer;transition:.2s
+    }
+    .primary-btn{width:100%;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff}
+    .primary-btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(18,103,214,.25)}
+    .primary-btn:disabled,.secondary-btn:disabled,.sound-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .secondary-btn{background:#fff;border:1px solid var(--border);color:var(--ink)}
+    .sound-btn{
+      width:100%;background:var(--primary-light);border:2px solid #b9d5fb;
+      color:var(--primary-dark);font-size:1.02rem
+    }
+    .status{display:none;text-align:center;margin:16px 0;color:var(--muted)}
+    .spinner{
+      width:30px;height:30px;margin:0 auto 8px;border:3px solid #dbe7f7;
+      border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .exercise-intro{padding:15px;border-radius:12px;background:var(--soft);border:1px solid var(--border);margin-top:15px}
+    .exercise{display:none;margin-top:18px}
+    .round-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    .round-badge{
+      font-weight:800;color:var(--primary-dark);background:var(--primary-light);
+      border:1px solid #c6dcfb;border-radius:999px;padding:7px 12px
+    }
+    .audio-note{color:var(--muted);font-size:.88rem}
+    .listen-box{
+      padding:15px;background:linear-gradient(135deg,#f7fbff,#edf5ff);
+      border:1px solid var(--border);border-radius:12px;margin-bottom:16px
+    }
+    .speed-row{
+      display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap
+    }
+    .speed-row label{margin:0;font-size:.9rem}
+    .speed-row input[type=range]{flex:1;min-width:180px}
+    .speed-value{
+      min-width:54px;text-align:center;font-weight:800;color:var(--primary-dark);
+      background:#fff;border:1px solid #c6dcfb;border-radius:999px;padding:4px 8px
+    }
+    .word-area-title{font-weight:800;margin:14px 0 8px}
+    .word-bank,.answer-zone{
+      min-height:82px;display:flex;align-content:flex-start;flex-wrap:wrap;gap:9px;padding:13px;
+      border-radius:12px;border:2px dashed #cbd8e8;background:var(--soft)
+    }
+    .answer-zone{background:#fff;border-style:solid;border-color:#c9d8eb}
+    .word-chip{
+      border:1px solid #bad0ef;border-radius:10px;background:#fff;color:var(--ink);
+      padding:9px 12px;font-weight:700;cursor:pointer;box-shadow:0 2px 5px rgba(30,65,110,.08)
+    }
+    .word-chip:hover{border-color:var(--primary);background:var(--primary-light)}
+    .answer-zone .word-chip{background:var(--primary-light);border-color:#9fc5f7}
+    .empty-hint{width:100%;color:var(--muted);font-size:.88rem;font-style:italic;align-self:center;text-align:center}
+    .feedback{display:none;margin-top:13px;padding:12px 14px;border-radius:10px;font-weight:700}
+    .feedback.success{background:#e9f7ef;color:#136c45;border:1px solid #9bd2b5}
+    .feedback.error{background:#fff0f2;color:#a72f40;border:1px solid #efb6bf}
+    .reveal-box{
+      display:none;margin-top:12px;padding:12px 14px;border-radius:10px;
+      background:#fff8e7;border:1px solid #ead59b;color:#654f12
+    }
+    .reveal-box strong{display:block;margin-bottom:4px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .actions .primary-btn{width:auto;flex:1}
+    .final-score{
+      display:none;text-align:center;padding:20px;background:linear-gradient(135deg,#f8fbff,#e9f4ff);
+      border:1px solid #c9dcf7;border-radius:14px;margin-top:18px
+    }
+    .score-number{font-size:2.4rem;line-height:1;font-weight:800;color:var(--primary);margin:8px 0 10px}
+    .score-message{color:var(--muted);margin-bottom:15px}
+
+    #gapPanel{display:none}
+    .gap-intro{margin:0 0 16px;color:var(--muted)}
+    .gap-card{
+      padding:16px;border:1px solid var(--border);border-radius:13px;background:#fbfdff;
+      margin-bottom:14px
+    }
+    .gap-number{font-weight:800;color:var(--primary-dark);margin-bottom:9px}
+    .gap-sentence{font-size:1.04rem;line-height:1.9}
+    .gap-input{
+      width:min(145px,42vw);min-height:38px;padding:6px 8px;margin:0 4px;
+      border:2px solid #bfd0e6;border-radius:8px;background:#fff
+    }
+    .gap-input:focus{outline:0;border-color:var(--primary)}
+    .gap-input.correct{border-color:#78bd96;background:#eefaf3}
+    .gap-input.wrong{border-color:#e09aa4;background:#fff5f6}
+    .gap-feedback{display:none;margin-top:9px;font-size:.9rem;font-weight:700}
+    .gap-feedback.success{display:block;color:#136c45}
+    .gap-feedback.error{display:block;color:#a72f40}
+    .gap-answer{
+      display:none;margin-top:10px;padding:10px 12px;border-radius:9px;
+      background:#f1f6fd;border:1px solid #cadcf4
+    }
+    .gap-summary{
+      display:none;margin-top:14px;padding:14px;border-radius:11px;
+      background:#eaf5ff;border:1px solid #bfd8f7;font-weight:800;text-align:center
+    }
+    .notice{
+      position:fixed;right:18px;top:98px;z-index:200;max-width:min(360px,calc(100% - 36px));
+      padding:12px 15px;border-radius:10px;color:#fff;font-weight:700;box-shadow:var(--shadow);
+      transform:translateX(130%);transition:.25s
+    }
+    .notice.show{transform:translateX(0)}
+    .notice.info{background:#1267d6}.notice.success{background:#198754}.notice.error{background:#c83d4f}
+
+    .target-rtl{direction:rtl;text-align:right}
+    .target-rtl .word-bank,
+    .target-rtl .answer-zone{direction:rtl;justify-content:flex-start}
+    .target-rtl .gap-sentence,
+    .target-rtl .gap-input{direction:rtl;text-align:right}
+    .target-rtl .audio-note,
+    .target-rtl .gap-intro{text-align:right}
+    .target-ja .word-chip{font-size:1.05rem}
+    .target-ja .gap-sentence{line-height:2.2}
+
+    @media(max-width:700px){
+      .banner{align-items:flex-start;flex-direction:column}
+      .brand-wrap{min-width:0}
+      .language-controls{width:100%;display:grid;grid-template-columns:1fr 1fr}
+      .language-field select{width:100%;min-width:0}
+      .level-grid{grid-template-columns:1fr}
+      .example-grid{grid-template-columns:1fr 1fr}
+      .page{margin-top:12px}
+      .actions{flex-direction:column}
+      .actions .primary-btn,.actions .secondary-btn{width:100%}
+      .speed-row{align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+<header class="banner">
+  <div class="brand-wrap">
+    <div class="brand-mark">LT</div>
+    <div>
+      <div class="brand">LINGOTOTAL</div>
+      <div class="tagline" data-i18n="tagline">Learn any language your way</div>
+    </div>
+  </div>
+  <div class="language-controls">
+    <div class="language-field">
+      <label for="uiLanguage" data-i18n="uiLanguage">Website language</label>
+      <select id="uiLanguage">
+        <option value="en">English</option>
+        <option value="ca">Català</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+        <option value="pt">Português</option>
+        <option value="ja">日本語</option>
+        <option value="ar">العربية</option>
+      </select>
+    </div>
+    <div class="language-field">
+      <label for="targetLanguage" data-i18n="targetLanguage">Language to learn</label>
+      <select id="targetLanguage">
+        <option value="English">English</option>
+        <option value="Catalan">Català</option>
+        <option value="Spanish">Español</option>
+        <option value="French">Français</option>
+        <option value="German">Deutsch</option>
+        <option value="Italian">Italiano</option>
+        <option value="Portuguese">Português</option>
+        <option value="Japanese">日本語</option>
+        <option value="Arabic">العربية</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="panel hero">
+    <h1 data-i18n="title">Listen and rebuild the sentence</h1>
+    <p data-i18n="intro">Choose your level and topic. Listen to a short sentence, then rebuild it from the jumbled words.</p>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <div class="number">1</div>
+      <div class="section-title" data-i18n="choose">Choose the level and topic</div>
+    </div>
+    <label for="themeInput" data-i18n="ownTopic">Write your own topic</label>
+    <input id="themeInput" class="attention" type="text" data-i18n-placeholder="topicPlaceholder"
+      placeholder="For example: living in a village, 1980s music, caring for a garden...">
+    <div class="level-grid">
+      <button class="choice level" data-level="beginner" data-i18n="beginner">Beginner (A1–A2)</button>
+      <button class="choice level" data-level="intermediate" data-i18n="intermediate">Intermediate (B1–B2)</button>
+      <button class="choice level" data-level="advanced" data-i18n="advanced">Advanced (C1–C2)</button>
+    </div>
+    <div class="helper" data-i18n="inspiration">Need inspiration? Choose an example:</div>
+    <div class="example-grid">
+      <button class="choice example" data-theme-key="travel" data-theme="Travel" data-i18n="travel">Travel</button>
+      <button class="choice example" data-theme-key="technology" data-theme="Technology" data-i18n="technology">Technology</button>
+      <button class="choice example" data-theme-key="nature" data-theme="Nature" data-i18n="nature">Nature</button>
+      <button class="choice example" data-theme-key="food" data-theme="Food" data-i18n="food">Food</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <div class="number">2</div>
+      <div class="section-title" data-i18n="generateTitle">Exercise 1 · Listen and rebuild</div>
+    </div>
+    <button id="generateBtn" class="primary-btn" data-i18n="generate">Generate 3 audio sentences</button>
+    <div id="loading" class="status"><div class="spinner"></div><span data-i18n="generating">Generating your three sentences…</span></div>
+    <div id="exerciseIntro" class="exercise-intro" data-i18n="waiting">Your exercise will appear here.</div>
+
+    <div id="exercise" class="exercise">
+      <div class="round-top">
+        <div id="roundBadge" class="round-badge">Sentence 1 of 3</div>
+        <div class="audio-note" data-i18n="audioOnly">Listen carefully and rebuild what you hear.</div>
+      </div>
+
+      <div class="listen-box">
+        <button id="listenBtn" class="sound-btn" data-i18n="listen">🔊 Listen to the sentence</button>
+        <div class="speed-row">
+          <label for="slowdown" data-i18n="slowSpeaker">Slow speaker</label>
+          <input id="slowdown" type="range" min="0" max="10" step="1" value="0">
+          <span id="slowdownValue" class="speed-value">0%</span>
+        </div>
+      </div>
+
+      <div class="word-area-title" data-i18n="jumbledWords">Jumbled words</div>
+      <div id="wordBank" class="word-bank"></div>
+      <div class="word-area-title" data-i18n="yourSentence">Your sentence</div>
+      <div id="answerZone" class="answer-zone"></div>
+
+      <div id="correctFeedback" class="feedback success" data-i18n="correct">Correct!</div>
+      <div id="wrongFeedback" class="feedback error" data-i18n="wrong">Try again.</div>
+
+      <div id="revealControls" class="reveal-box">
+        <strong data-i18n="needHelp">Need help?</strong>
+        <span data-i18n="revealReady">You can now reveal the correct sentence.</span>
+        <div class="actions">
+          <button id="showSentenceBtn" class="secondary-btn" data-i18n="showSentence">Show correct sentence</button>
+        </div>
+        <div id="revealedSentence" style="display:none;margin-top:10px;font-weight:800"></div>
+      </div>
+
+      <div class="actions">
+        <button id="checkBtn" class="primary-btn" data-i18n="check">Check sentence</button>
+        <button id="clearSentenceBtn" class="secondary-btn" data-i18n="clearSentence">Clear sentence</button>
+        <button id="nextBtn" class="secondary-btn" data-i18n="next" style="display:none">Next sentence</button>
+      </div>
+    </div>
+
+    <div id="finalScore" class="final-score">
+      <strong data-i18n="finished">Exercise 1 complete</strong>
+      <div id="scoreNumber" class="score-number">0/3</div>
+      <div id="scoreMessage" class="score-message"></div>
+      <button id="continueGapBtn" class="primary-btn" data-i18n="continueGap">Continue to Exercise 2</button>
+    </div>
+  </section>
+
+  <section id="gapPanel" class="panel">
+    <div class="section-head">
+      <div class="number">3</div>
+      <div class="section-title" data-i18n="gapTitle">Exercise 2 · Complete the sentences</div>
+    </div>
+    <p class="gap-intro" data-i18n="gapIntro">Complete the same three sentences. Two important words are missing from each one.</p>
+    <div id="gapCards"></div>
+    <div class="actions">
+      <button id="checkGapsBtn" class="primary-btn" data-i18n="checkGaps">Check gaps</button>
+      <button id="clearGapsBtn" class="secondary-btn" data-i18n="clearGaps">Clear answers</button>
+    </div>
+    <div id="gapSummary" class="gap-summary"></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <div class="number">4</div>
+      <div class="section-title" data-i18n="restartTitle">Restart</div>
+    </div>
+    <button id="clearBtn" class="secondary-btn" data-i18n="clear">Clear everything</button>
+  </section>
+</main>
+
+<div id="notice" class="notice"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const translations = {
+    en:{
+      tagline:'Learn any language your way',uiLanguage:'Website language',targetLanguage:'Language to learn',
+      title:'Listen and rebuild the sentence',
+      intro:'Choose your level and topic. Listen to a short sentence, then rebuild it from the jumbled words.',
+      choose:'Choose the level and topic',ownTopic:'Write your own topic',
+      topicPlaceholder:'For example: living in a village, 1980s music, caring for a garden...',
+      beginner:'Beginner (A1–A2)',intermediate:'Intermediate (B1–B2)',advanced:'Advanced (C1–C2)',
+      inspiration:'Need inspiration? Choose an example:',travel:'Travel',technology:'Technology',nature:'Nature',food:'Food',
+      generateTitle:'Exercise 1 · Listen and rebuild',generate:'Generate 3 audio sentences',
+      generating:'Generating your three sentences…',waiting:'Your exercise will appear here.',
+      audioOnly:'Listen carefully and rebuild what you hear.',listen:'🔊 Listen to the sentence',
+      slowSpeaker:'Slow speaker',jumbledWords:'Jumbled words',yourSentence:'Your sentence',
+      answerEmpty:'Select words above to build the sentence.',correct:'Correct!',wrong:'Try again.',
+      check:'Check sentence',clearSentence:'Clear sentence',next:'Next sentence',sentence:'Sentence',of:'of',
+      needHelp:'Need help?',revealReady:'You can now reveal the correct sentence.',showSentence:'Show correct sentence',
+      correctSentence:'Correct sentence',finished:'Exercise 1 complete',continueGap:'Continue to Exercise 2',
+      gapTitle:'Exercise 2 · Complete the sentences',
+      gapIntro:'Complete the same three sentences. Two important words are missing from each one.',
+      checkGaps:'Check gaps',clearGaps:'Clear answers',gapCorrect:'Correct.',gapWrong:'Check the two missing words.',
+      gapAnswer:'Correct sentence',gapScore:'Exercise 2 score',restartTitle:'Restart',clear:'Clear everything',
+      selectLevel:'Select a level first.',enterTopic:'Write a topic or select an example.',
+      serverError:'The exercise could not be generated.',playing:'Playing sentence…',
+      noSpeech:'Speech playback is not available in this browser.',incomplete:'Use all the words before checking.',
+      score3:'Excellent listening. You got all three right first time.',
+      score2:'Very good. You got two sentences right first time.',
+      score1:'Good practice. You got one sentence right first time.',
+      score0:'Keep practising. Replay the sentences as often as you need.',
+      firstTryRule:'One point is awarded only when a sentence is correct on the first check.'
+    },
+    ca:{
+      tagline:'Aprèn qualsevol llengua a la teva manera',uiLanguage:'Llengua del web',targetLanguage:'Llengua que vols aprendre',
+      title:'Escolta i reconstrueix la frase',
+      intro:'Tria el nivell i el tema. Escolta una frase curta i reconstrueix-la amb les paraules barrejades.',
+      choose:'Tria el nivell i el tema',ownTopic:'Escriu el teu propi tema',
+      topicPlaceholder:'Per exemple: viure en un poble, música dels anys vuitanta, cuidar un jardí...',
+      beginner:'Inicial (A1–A2)',intermediate:'Intermedi (B1–B2)',advanced:'Avançat (C1–C2)',
+      inspiration:'Necessites inspiració? Tria un exemple:',travel:'Viatges',technology:'Tecnologia',nature:'Natura',food:'Menjar',
+      generateTitle:'Exercici 1 · Escolta i reconstrueix',generate:'Genera 3 frases d’àudio',
+      generating:'Generant les tres frases…',waiting:'L’exercici apareixerà aquí.',
+      audioOnly:'Escolta amb atenció i reconstrueix el que sents.',listen:'🔊 Escolta la frase',
+      slowSpeaker:'Alenteix la veu',jumbledWords:'Paraules barrejades',yourSentence:'La teva frase',
+      answerEmpty:'Selecciona les paraules per construir la frase.',correct:'Correcte!',wrong:'Torna-ho a provar.',
+      check:'Comprova la frase',clearSentence:'Esborra la frase',next:'Frase següent',sentence:'Frase',of:'de',
+      needHelp:'Necessites ajuda?',revealReady:'Ara pots veure la frase correcta.',showSentence:'Mostra la frase correcta',
+      correctSentence:'Frase correcta',finished:'Exercici 1 completat',continueGap:'Continua a l’exercici 2',
+      gapTitle:'Exercici 2 · Completa les frases',
+      gapIntro:'Completa les mateixes tres frases. A cada frase hi falten dues paraules importants.',
+      checkGaps:'Comprova els buits',clearGaps:'Esborra les respostes',gapCorrect:'Correcte.',
+      gapWrong:'Revisa les dues paraules que falten.',gapAnswer:'Frase correcta',gapScore:'Puntuació de l’exercici 2',
+      restartTitle:'Reinicia',clear:'Esborra-ho tot',selectLevel:'Primer has de seleccionar un nivell.',
+      enterTopic:'Escriu un tema o tria un exemple.',serverError:'No s’ha pogut generar l’exercici.',
+      playing:'Reproduint la frase…',noSpeech:'La reproducció de veu no està disponible en aquest navegador.',
+      incomplete:'Utilitza totes les paraules abans de comprovar.',
+      score3:'Excel·lent comprensió oral. Les tres frases, correctes al primer intent.',
+      score2:'Molt bé. Has encertat dues frases al primer intent.',
+      score1:'Bona pràctica. Has encertat una frase al primer intent.',
+      score0:'Continua practicant. Pots tornar a escoltar les frases tantes vegades com calgui.',
+      firstTryRule:'Només s’atorga un punt si la frase és correcta en la primera comprovació.'
+    },
+    es:{
+      tagline:'Aprende cualquier idioma a tu manera',uiLanguage:'Idioma de la web',targetLanguage:'Idioma que quieres aprender',
+      title:'Escucha y reconstruye la frase',
+      intro:'Elige el nivel y el tema. Escucha una frase corta y reconstruyela con las palabras desordenadas.',
+      choose:'Elige el nivel y el tema',ownTopic:'Escribe tu propio tema',
+      topicPlaceholder:'Por ejemplo: vivir en un pueblo, música de los años ochenta, cuidar un jardín...',
+      beginner:'Inicial (A1–A2)',intermediate:'Intermedio (B1–B2)',advanced:'Avanzado (C1–C2)',
+      inspiration:'¿Necesitas inspiración? Elige un ejemplo:',travel:'Viajes',technology:'Tecnología',nature:'Naturaleza',food:'Comida',
+      generateTitle:'Ejercicio 1 · Escucha y reconstruye',generate:'Generar 3 frases de audio',
+      generating:'Generando las tres frases…',waiting:'El ejercicio aparecerá aquí.',
+      audioOnly:'Escucha con atención y reconstruye lo que oyes.',listen:'🔊 Escuchar la frase',
+      slowSpeaker:'Ralentizar la voz',jumbledWords:'Palabras desordenadas',yourSentence:'Tu frase',
+      answerEmpty:'Selecciona las palabras para construir la frase.',correct:'¡Correcto!',wrong:'Inténtalo de nuevo.',
+      check:'Comprobar frase',clearSentence:'Borrar frase',next:'Siguiente frase',sentence:'Frase',of:'de',
+      needHelp:'¿Necesitas ayuda?',revealReady:'Ahora puedes ver la frase correcta.',showSentence:'Mostrar frase correcta',
+      correctSentence:'Frase correcta',finished:'Ejercicio 1 completado',continueGap:'Continuar al ejercicio 2',
+      gapTitle:'Ejercicio 2 · Completa las frases',
+      gapIntro:'Completa las mismas tres frases. Faltan dos palabras importantes en cada frase.',
+      checkGaps:'Comprobar huecos',clearGaps:'Borrar respuestas',gapCorrect:'Correcto.',
+      gapWrong:'Revisa las dos palabras que faltan.',gapAnswer:'Frase correcta',gapScore:'Puntuación del ejercicio 2',
+      restartTitle:'Reiniciar',clear:'Borrar todo',selectLevel:'Primero selecciona un nivel.',
+      enterTopic:'Escribe un tema o elige un ejemplo.',serverError:'No se ha podido generar el ejercicio.',
+      playing:'Reproduciendo la frase…',noSpeech:'La reproducción de voz no está disponible en este navegador.',
+      incomplete:'Usa todas las palabras antes de comprobar.',
+      score3:'Excelente comprensión. Las tres frases fueron correctas al primer intento.',
+      score2:'Muy bien. Acertaste dos frases al primer intento.',
+      score1:'Buena práctica. Acertaste una frase al primer intento.',
+      score0:'Sigue practicando. Puedes volver a escuchar cada frase tantas veces como necesites.',
+      firstTryRule:'Solo se concede un punto si la frase es correcta en la primera comprobación.'
+    },
+    fr:{
+      tagline:'Apprenez n’importe quelle langue à votre façon',uiLanguage:'Langue du site',targetLanguage:'Langue à apprendre',
+      title:'Écoutez et reconstruisez la phrase',
+      intro:'Choisissez le niveau et le thème. Écoutez une courte phrase puis reconstruisez-la avec les mots mélangés.',
+      choose:'Choisissez le niveau et le thème',ownTopic:'Écrivez votre propre thème',
+      topicPlaceholder:'Par exemple : vivre dans un village, la musique des années 1980, entretenir un jardin...',
+      beginner:'Débutant (A1–A2)',intermediate:'Intermédiaire (B1–B2)',advanced:'Avancé (C1–C2)',
+      inspiration:'Besoin d’inspiration ? Choisissez un exemple :',travel:'Voyages',technology:'Technologie',nature:'Nature',food:'Alimentation',
+      generateTitle:'Exercice 1 · Écoutez et reconstruisez',generate:'Générer 3 phrases audio',
+      generating:'Génération des trois phrases…',waiting:'L’exercice apparaîtra ici.',
+      audioOnly:'Écoutez attentivement et reconstruisez ce que vous entendez.',listen:'🔊 Écouter la phrase',
+      slowSpeaker:'Ralentir la voix',jumbledWords:'Mots mélangés',yourSentence:'Votre phrase',
+      answerEmpty:'Sélectionnez les mots pour construire la phrase.',correct:'Correct !',wrong:'Réessayez.',
+      check:'Vérifier la phrase',clearSentence:'Effacer la phrase',next:'Phrase suivante',sentence:'Phrase',of:'sur',
+      needHelp:'Besoin d’aide ?',revealReady:'Vous pouvez maintenant afficher la phrase correcte.',
+      showSentence:'Afficher la phrase correcte',correctSentence:'Phrase correcte',finished:'Exercice 1 terminé',
+      continueGap:'Continuer vers l’exercice 2',gapTitle:'Exercice 2 · Complétez les phrases',
+      gapIntro:'Complétez les trois mêmes phrases. Deux mots importants manquent dans chacune.',
+      checkGaps:'Vérifier les blancs',clearGaps:'Effacer les réponses',gapCorrect:'Correct.',
+      gapWrong:'Vérifiez les deux mots manquants.',gapAnswer:'Phrase correcte',gapScore:'Score de l’exercice 2',
+      restartTitle:'Recommencer',clear:'Tout effacer',selectLevel:'Choisissez d’abord un niveau.',
+      enterTopic:'Écrivez un thème ou choisissez un exemple.',serverError:'Impossible de générer l’exercice.',
+      playing:'Lecture de la phrase…',noSpeech:'La lecture vocale n’est pas disponible dans ce navigateur.',
+      incomplete:'Utilisez tous les mots avant de vérifier.',
+      score3:'Excellente compréhension. Les trois phrases étaient justes au premier essai.',
+      score2:'Très bien. Deux phrases étaient justes au premier essai.',
+      score1:'Bon entraînement. Une phrase était juste au premier essai.',
+      score0:'Continuez à vous entraîner. Réécoutez chaque phrase autant de fois que nécessaire.',
+      firstTryRule:'Un point est accordé uniquement si la phrase est correcte à la première vérification.'
+    },
+    de:{
+      tagline:'Lerne jede Sprache auf deine Weise',uiLanguage:'Sprache der Website',targetLanguage:'Lernsprache',
+      title:'Hören und den Satz wieder aufbauen',
+      intro:'Wähle Niveau und Thema. Höre einen kurzen Satz und setze ihn aus den gemischten Wörtern wieder zusammen.',
+      choose:'Niveau und Thema wählen',ownTopic:'Eigenes Thema eingeben',
+      topicPlaceholder:'Zum Beispiel: Leben auf dem Land, Musik der Achtziger, Gartenpflege ...',
+      beginner:'Anfänger (A1–A2)',intermediate:'Mittelstufe (B1–B2)',advanced:'Fortgeschritten (C1–C2)',
+      inspiration:'Brauchst du Inspiration? Wähle ein Beispiel:',travel:'Reisen',technology:'Technologie',nature:'Natur',food:'Essen',
+      generateTitle:'Übung 1 · Hören und Satz bilden',generate:'3 Audiosätze erstellen',
+      generating:'Drei Sätze werden erstellt…',waiting:'Die Übung erscheint hier.',
+      audioOnly:'Höre genau zu und baue den gehörten Satz wieder auf.',listen:'🔊 Satz anhören',
+      slowSpeaker:'Stimme verlangsamen',jumbledWords:'Gemischte Wörter',yourSentence:'Dein Satz',
+      answerEmpty:'Wähle Wörter aus, um den Satz zu bilden.',correct:'Richtig!',wrong:'Versuche es erneut.',
+      check:'Satz prüfen',clearSentence:'Satz löschen',next:'Nächster Satz',sentence:'Satz',of:'von',
+      needHelp:'Brauchst du Hilfe?',revealReady:'Du kannst jetzt den richtigen Satz anzeigen.',
+      showSentence:'Richtigen Satz anzeigen',correctSentence:'Richtiger Satz',finished:'Übung 1 abgeschlossen',
+      continueGap:'Weiter zu Übung 2',gapTitle:'Übung 2 · Sätze ergänzen',
+      gapIntro:'Ergänze dieselben drei Sätze. In jedem Satz fehlen zwei wichtige Wörter.',
+      checkGaps:'Lücken prüfen',clearGaps:'Antworten löschen',gapCorrect:'Richtig.',
+      gapWrong:'Prüfe die zwei fehlenden Wörter.',gapAnswer:'Richtiger Satz',gapScore:'Punktzahl Übung 2',
+      restartTitle:'Neu starten',clear:'Alles löschen',selectLevel:'Wähle zuerst ein Niveau.',
+      enterTopic:'Gib ein Thema ein oder wähle ein Beispiel.',serverError:'Die Übung konnte nicht erstellt werden.',
+      playing:'Satz wird vorgelesen…',noSpeech:'Die Sprachausgabe ist in diesem Browser nicht verfügbar.',
+      incomplete:'Verwende alle Wörter, bevor du prüfst.',
+      score3:'Ausgezeichnetes Hörverstehen. Alle drei Sätze waren beim ersten Versuch richtig.',
+      score2:'Sehr gut. Zwei Sätze waren beim ersten Versuch richtig.',
+      score1:'Gute Übung. Ein Satz war beim ersten Versuch richtig.',
+      score0:'Weiter üben. Du kannst jeden Satz so oft anhören, wie du möchtest.',
+      firstTryRule:'Ein Punkt wird nur vergeben, wenn der Satz bei der ersten Prüfung richtig ist.'
+    },
+    it:{
+      tagline:'Impara qualsiasi lingua a modo tuo',uiLanguage:'Lingua del sito',targetLanguage:'Lingua da imparare',
+      title:'Ascolta e ricostruisci la frase',
+      intro:'Scegli il livello e l’argomento. Ascolta una breve frase e ricostruiscila con le parole mescolate.',
+      choose:'Scegli il livello e l’argomento',ownTopic:'Scrivi il tuo argomento',
+      topicPlaceholder:'Per esempio: vivere in un paese, musica degli anni Ottanta, curare un giardino...',
+      beginner:'Principiante (A1–A2)',intermediate:'Intermedio (B1–B2)',advanced:'Avanzato (C1–C2)',
+      inspiration:'Hai bisogno di ispirazione? Scegli un esempio:',travel:'Viaggi',technology:'Tecnologia',nature:'Natura',food:'Cibo',
+      generateTitle:'Esercizio 1 · Ascolta e ricostruisci',generate:'Genera 3 frasi audio',
+      generating:'Generazione delle tre frasi…',waiting:'L’esercizio apparirà qui.',
+      audioOnly:'Ascolta attentamente e ricostruisci ciò che senti.',listen:'🔊 Ascolta la frase',
+      slowSpeaker:'Rallenta la voce',jumbledWords:'Parole mescolate',yourSentence:'La tua frase',
+      answerEmpty:'Seleziona le parole per costruire la frase.',correct:'Corretto!',wrong:'Riprova.',
+      check:'Controlla la frase',clearSentence:'Cancella la frase',next:'Frase successiva',sentence:'Frase',of:'di',
+      needHelp:'Serve aiuto?',revealReady:'Ora puoi vedere la frase corretta.',showSentence:'Mostra la frase corretta',
+      correctSentence:'Frase corretta',finished:'Esercizio 1 completato',continueGap:'Continua con l’esercizio 2',
+      gapTitle:'Esercizio 2 · Completa le frasi',
+      gapIntro:'Completa le stesse tre frasi. In ogni frase mancano due parole importanti.',
+      checkGaps:'Controlla gli spazi',clearGaps:'Cancella risposte',gapCorrect:'Corretto.',
+      gapWrong:'Controlla le due parole mancanti.',gapAnswer:'Frase corretta',gapScore:'Punteggio esercizio 2',
+      restartTitle:'Ricomincia',clear:'Cancella tutto',selectLevel:'Seleziona prima un livello.',
+      enterTopic:'Scrivi un argomento o scegli un esempio.',serverError:'Non è stato possibile generare l’esercizio.',
+      playing:'Riproduzione della frase…',noSpeech:'La riproduzione vocale non è disponibile in questo browser.',
+      incomplete:'Usa tutte le parole prima di controllare.',
+      score3:'Ottimo ascolto. Tutte e tre le frasi erano corrette al primo tentativo.',
+      score2:'Molto bene. Due frasi erano corrette al primo tentativo.',
+      score1:'Buona pratica. Una frase era corretta al primo tentativo.',
+      score0:'Continua a esercitarti. Puoi riascoltare ogni frase tutte le volte che vuoi.',
+      firstTryRule:'Si assegna un punto solo se la frase è corretta al primo controllo.'
+    },
+    pt:{
+      tagline:'Aprenda qualquer idioma à sua maneira',uiLanguage:'Idioma do site',targetLanguage:'Idioma a aprender',
+      title:'Ouça e reconstrua a frase',
+      intro:'Escolha o nível e o tema. Ouça uma frase curta e reconstrua-a com as palavras baralhadas.',
+      choose:'Escolha o nível e o tema',ownTopic:'Escreva o seu próprio tema',
+      topicPlaceholder:'Por exemplo: viver numa aldeia, música dos anos 80, cuidar de um jardim...',
+      beginner:'Iniciante (A1–A2)',intermediate:'Intermédio (B1–B2)',advanced:'Avançado (C1–C2)',
+      inspiration:'Precisa de inspiração? Escolha um exemplo:',travel:'Viagens',technology:'Tecnologia',nature:'Natureza',food:'Comida',
+      generateTitle:'Exercício 1 · Ouça e reconstrua',generate:'Gerar 3 frases de áudio',
+      generating:'A gerar as três frases…',waiting:'O exercício aparecerá aqui.',
+      audioOnly:'Ouça com atenção e reconstrua o que ouve.',listen:'🔊 Ouvir a frase',
+      slowSpeaker:'Abrande a voz',jumbledWords:'Palavras baralhadas',yourSentence:'A sua frase',
+      answerEmpty:'Selecione palavras para construir a frase.',correct:'Correto!',wrong:'Tente novamente.',
+      check:'Verificar frase',clearSentence:'Apagar frase',next:'Frase seguinte',sentence:'Frase',of:'de',
+      needHelp:'Precisa de ajuda?',revealReady:'Agora pode ver a frase correta.',showSentence:'Mostrar frase correta',
+      correctSentence:'Frase correta',finished:'Exercício 1 concluído',continueGap:'Continuar para o exercício 2',
+      gapTitle:'Exercício 2 · Complete as frases',
+      gapIntro:'Complete as mesmas três frases. Faltam duas palavras importantes em cada frase.',
+      checkGaps:'Verificar espaços',clearGaps:'Apagar respostas',gapCorrect:'Correto.',
+      gapWrong:'Verifique as duas palavras em falta.',gapAnswer:'Frase correta',gapScore:'Pontuação do exercício 2',
+      restartTitle:'Reiniciar',clear:'Apagar tudo',selectLevel:'Primeiro selecione um nível.',
+      enterTopic:'Escreva um tema ou escolha um exemplo.',serverError:'Não foi possível gerar o exercício.',
+      playing:'A reproduzir a frase…',noSpeech:'A reprodução de voz não está disponível neste navegador.',
+      incomplete:'Use todas as palavras antes de verificar.',
+      score3:'Excelente compreensão oral. As três frases estavam certas à primeira.',
+      score2:'Muito bem. Acertou duas frases à primeira.',
+      score1:'Boa prática. Acertou uma frase à primeira.',
+      score0:'Continue a praticar. Pode ouvir cada frase quantas vezes precisar.',
+      firstTryRule:'Só é atribuído um ponto se a frase estiver correta na primeira verificação.'
+    },
+    ja:{
+      tagline:'どんな言語も、自分の方法で学ぼう',uiLanguage:'ウェブサイトの言語',targetLanguage:'学習する言語',
+      title:'聞いて文を組み立てよう',intro:'レベルとテーマを選び、短い文を聞いて、ばらばらの語句から文を組み立てます。',
+      choose:'レベルとテーマを選ぶ',ownTopic:'自分のテーマを書く',
+      topicPlaceholder:'例：村での生活、1980年代の音楽、庭の手入れ…',
+      beginner:'初級 (A1–A2)',intermediate:'中級 (B1–B2)',advanced:'上級 (C1–C2)',
+      inspiration:'例から選ぶ：',travel:'旅行',technology:'テクノロジー',nature:'自然',food:'食べ物',
+      generateTitle:'練習1・聞いて組み立てる',generate:'音声文を3つ作る',generating:'3つの文を作成中…',
+      waiting:'ここに練習が表示されます。',audioOnly:'よく聞いて、聞こえた文を組み立ててください。',
+      listen:'🔊 文を聞く',slowSpeaker:'話す速度を遅くする',jumbledWords:'ばらばらの語句',yourSentence:'あなたの文',
+      answerEmpty:'上の語句を選んで文を作ってください。',correct:'正解！',wrong:'もう一度試してください。',
+      check:'文を確認',clearSentence:'文を消す',next:'次の文',sentence:'文',of:'／',
+      needHelp:'ヒントが必要ですか？',revealReady:'正しい文を表示できます。',showSentence:'正しい文を表示',
+      correctSentence:'正しい文',finished:'練習1 完了',continueGap:'練習2へ進む',
+      gapTitle:'練習2・文を完成させる',gapIntro:'同じ3つの文を完成させます。各文から重要な語句が2つ抜けています。',
+      checkGaps:'空所を確認',clearGaps:'解答を消す',gapCorrect:'正解。',gapWrong:'2つの語句を確認してください。',
+      gapAnswer:'正しい文',gapScore:'練習2の得点',restartTitle:'最初からやり直す',clear:'すべて消す',
+      selectLevel:'先にレベルを選んでください。',enterTopic:'テーマを書くか、例を選んでください。',
+      serverError:'練習を作成できませんでした。',playing:'文を再生中…',
+      noSpeech:'このブラウザでは音声再生を利用できません。',incomplete:'確認する前にすべての語句を使ってください。',
+      score3:'すばらしい聞き取りです。3文すべて一回目で正解しました。',
+      score2:'とても良いです。2文を一回目で正解しました。',score1:'良い練習でした。1文を一回目で正解しました。',
+      score0:'練習を続けましょう。必要なだけ何度でも聞けます。',
+      firstTryRule:'一回目の確認で正解した文だけ1点になります。'
+    },
+    ar:{
+      tagline:'تعلّم أي لغة بطريقتك',uiLanguage:'لغة الموقع',targetLanguage:'اللغة التي تريد تعلمها',
+      title:'استمع وأعد بناء الجملة',intro:'اختر المستوى والموضوع. استمع إلى جملة قصيرة ثم أعد بناءها من الكلمات المبعثرة.',
+      choose:'اختر المستوى والموضوع',ownTopic:'اكتب موضوعك',
+      topicPlaceholder:'مثال: العيش في قرية، موسيقى الثمانينيات، العناية بالحديقة...',
+      beginner:'مبتدئ (A1–A2)',intermediate:'متوسط (B1–B2)',advanced:'متقدم (C1–C2)',
+      inspiration:'تحتاج إلى فكرة؟ اختر مثالاً:',travel:'السفر',technology:'التكنولوجيا',nature:'الطبيعة',food:'الطعام',
+      generateTitle:'التمرين 1 · استمع وأعد البناء',generate:'أنشئ 3 جمل صوتية',generating:'جارٍ إنشاء الجمل الثلاث…',
+      waiting:'سيظهر التمرين هنا.',audioOnly:'استمع جيداً وأعد بناء ما تسمعه.',listen:'🔊 استمع إلى الجملة',
+      slowSpeaker:'أبطئ سرعة المتحدث',jumbledWords:'كلمات مبعثرة',yourSentence:'جملتك',
+      answerEmpty:'اختر الكلمات أعلاه لبناء الجملة.',correct:'صحيح!',wrong:'حاول مرة أخرى.',
+      check:'تحقق من الجملة',clearSentence:'امسح الجملة',next:'الجملة التالية',sentence:'الجملة',of:'من',
+      needHelp:'تحتاج إلى مساعدة؟',revealReady:'يمكنك الآن إظهار الجملة الصحيحة.',showSentence:'أظهر الجملة الصحيحة',
+      correctSentence:'الجملة الصحيحة',finished:'اكتمل التمرين 1',continueGap:'انتقل إلى التمرين 2',
+      gapTitle:'التمرين 2 · أكمل الجمل',gapIntro:'أكمل الجمل الثلاث نفسها. هناك كلمتان مهمتان ناقصتان من كل جملة.',
+      checkGaps:'تحقق من الفراغات',clearGaps:'امسح الإجابات',gapCorrect:'صحيح.',
+      gapWrong:'راجع الكلمتين الناقصتين.',gapAnswer:'الجملة الصحيحة',gapScore:'نتيجة التمرين 2',
+      restartTitle:'ابدأ من جديد',clear:'امسح الكل',selectLevel:'اختر المستوى أولاً.',
+      enterTopic:'اكتب موضوعاً أو اختر مثالاً.',serverError:'تعذر إنشاء التمرين.',playing:'جارٍ تشغيل الجملة…',
+      noSpeech:'تشغيل الصوت غير متاح في هذا المتصفح.',incomplete:'استخدم كل الكلمات قبل التحقق.',
+      score3:'استماع ممتاز. أجبت عن الجمل الثلاث بشكل صحيح من المحاولة الأولى.',
+      score2:'جيد جداً. أجبت عن جملتين بشكل صحيح من المحاولة الأولى.',
+      score1:'تدريب جيد. أجبت عن جملة واحدة بشكل صحيح من المحاولة الأولى.',
+      score0:'واصل التدريب. يمكنك إعادة الاستماع بقدر ما تحتاج.',
+      firstTryRule:'تُحتسب نقطة فقط إذا كانت الجملة صحيحة عند التحقق الأول.'
+    }
+  };
+
+  const voiceLocales = {
+    English:'en-GB',Catalan:'ca-ES',Spanish:'es-ES',French:'fr-FR',German:'de-DE',
+    Italian:'it-IT',Portuguese:'pt-PT',Japanese:'ja-JP',Arabic:'ar-SA'
+  };
+
+  const $ = id => document.getElementById(id);
+  const uiLanguage = $('uiLanguage');
+  const targetLanguage = $('targetLanguage');
+  const themeInput = $('themeInput');
+
+  let selectedLevel = '';
+  let items = []; // [{sentence, gapWords:[word1,word2]}]
+  let roundIndex = 0;
+  let score = 0;
+  let checkCountThisRound = 0;
+  let bankWords = [];
+  let selectedWords = [];
+  let currentUtterance = null;
+
+  function isJapanese(){ return targetLanguage.value === 'Japanese'; }
+  function isArabic(){ return targetLanguage.value === 'Arabic'; }
+
+  function applyTargetDirection(){
+    const rtl=isArabic();
+    const ja=isJapanese();
+
+    ['exercise','gapPanel','exerciseIntro','finalScore'].forEach(id=>{
+      const el=$(id);
+      if(!el) return;
+      el.classList.toggle('target-rtl',rtl);
+      el.classList.toggle('target-ja',ja);
+      el.dir=rtl?'rtl':'ltr';
+      el.lang=ja?'ja':rtl?'ar':'';
+    });
+
+    document.documentElement.dir = uiLanguage.value === 'ar' ? 'rtl' : 'ltr';
+  }
+
+  function tr(key){
+    return (translations[uiLanguage.value] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function applyLanguage(){
+    document.documentElement.lang = uiLanguage.value;
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = tr(el.dataset.i18n));
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = tr(el.dataset.i18nPlaceholder));
+    document.querySelectorAll('.example').forEach(btn => btn.dataset.theme = tr(btn.dataset.themeKey));
+    document.title = 'LingoTotal · ' + tr('title');
+    applyTargetDirection();
+    if(!items.length) $('exerciseIntro').textContent = tr('waiting');
+    if(items.length && roundIndex < 3){ updateRoundBadge(); renderWords(); }
+    if($('finalScore').style.display === 'block') updateScoreMessage();
+    if($('gapPanel').style.display === 'block') renderGapExercise(true);
+  }
+
+  function notice(message,type='info'){
+    const n = $('notice');
+    n.textContent = message;
+    n.className = 'notice show ' + type;
+    clearTimeout(notice.timer);
+    notice.timer = setTimeout(() => n.classList.remove('show'), 3200);
+  }
+
+  function setLoading(on){
+    $('generateBtn').disabled = on;
+    $('loading').style.display = on ? 'block' : 'none';
+  }
+
+  function shuffle(array){
+    const copy = [...array];
+    for(let i=copy.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [copy[i],copy[j]]=[copy[j],copy[i]];
+    }
+    return copy;
+  }
+
+  // Remove sentence punctuation but KEEP apostrophes inside words.
+  function cleanForWords(sentence){
+    return sentence
+      .toLocaleLowerCase()
+      .replace(/[.,!?;:¿¡«»“”„"()\\[\\]{}…—–-]/g,'')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+
+  function normalise(sentence){
+    return cleanForWords(sentence)
+      .replace(/[’‘`´]/g,"'")
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/\s+/g,' ').trim();
+  }
+
+  function makeWordObjects(item){
+    const words=(isJapanese() && Array.isArray(item.tokens) && item.tokens.length)
+      ? item.tokens
+      : cleanForWords(item.sentence).split(' ').filter(Boolean);
+
+    return words.map((word,index)=>({
+      id:'w-'+roundIndex+'-'+index+'-'+Math.random().toString(36).slice(2,7),
+      text:isJapanese()?word:word.toLocaleLowerCase()
+    }));
+  }
+
+  async function callGeminiAPI(prompt){
+    const response = await fetch('/.netlify/functions/gemini',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt,model:'gemini-2.5-flash',temperature:.72})
+    });
+    let data;
+    try{ data=await response.json(); }catch{ throw new Error('Invalid server response'); }
+    if(!response.ok) throw new Error(data?.error || 'Server error');
+    const text=data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!text) throw new Error('Empty AI response');
+    return text;
+  }
+
+  function parseItems(text){
+    const cleaned=text.trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'');
+    let parsed;
+    try{ parsed=JSON.parse(cleaned); }catch{ parsed=null; }
+
+    let rawItems=[];
+    if(parsed && Array.isArray(parsed.sentences)) rawItems=parsed.sentences;
+    if(Array.isArray(parsed)) rawItems=parsed;
+
+    const result=rawItems.map(entry=>{
+      if(typeof entry==='string') return {sentence:entry.trim(),gapWords:[],tokens:[]};
+      return {
+        sentence:String(entry?.sentence||'').trim(),
+        gapWords:Array.isArray(entry?.gapWords)?entry.gapWords.map(x=>String(x).trim()).filter(Boolean).slice(0,2):[],
+        tokens:Array.isArray(entry?.tokens)?entry.tokens.map(x=>String(x).trim()).filter(Boolean):[]
+      };
+    }).filter(x=>x.sentence);
+
+    if(result.length<3) throw new Error('AI format error');
+
+    for(const item of result.slice(0,3)){
+      if(isJapanese()){
+        if(item.tokens.length<4 || item.tokens.length>12) throw new Error('Japanese token format error');
+        item.sentence=item.sentence.replace(/\s+/g,'');
+        if(item.gapWords.length!==2 || !item.gapWords.every(g=>item.tokens.includes(g))){
+          item.gapWords=chooseJapaneseGapWords(item.tokens);
+        }
+      }else{
+        if(cleanForWords(item.sentence).split(/\s+/).length>12) throw new Error('Sentence too long');
+        if(item.gapWords.length!==2 || !gapWordsExist(item.sentence,item.gapWords)){
+          item.gapWords=chooseFallbackGapWords(item.sentence);
+        }
+      }
+      if(item.gapWords.length!==2) throw new Error('Gap-word format error');
+    }
+
+    return result.slice(0,3);
+  }
+
+  function chooseJapaneseGapWords(tokens){
+    const weak=new Set(['は','が','を','に','へ','で','と','も','の','や','か','ね','よ','です','ます','だ','する','いる','ある']);
+    const candidates=tokens.filter(t=>t.length>1 && !weak.has(t));
+    const unique=[];
+    for(const t of candidates){
+      if(!unique.includes(t)) unique.push(t);
+    }
+    return unique.slice(-2);
+  }
+
+  function tokenCore(token){
+    return token
+      .replace(/^[^\p{L}\p{N}]+/gu,'')
+      .replace(/[^\p{L}\p{N}'’]+$/gu,'')
+      .replace(/[’‘`´]/g,"'");
+  }
+
+  function gapWordsExist(sentence,gapWords){
+    const tokens=sentence.split(/\s+/).map(tokenCore).filter(Boolean);
+    return gapWords.every(g=>{
+      const ng=normalise(g);
+      return tokens.some(t=>normalise(t)===ng);
+    });
+  }
+
+  function chooseFallbackGapWords(sentence){
+    const stop = new Set([
+      'the','a','an','and','or','but','to','of','in','on','at','for','with','is','are','was','were','be','been',
+      'el','la','els','les','un','una','i','o','de','del','dels','en','a','per','amb','és','són',
+      'al','los','las','una','unos','unas','y','o','de','en','por','con','es','son',
+      'le','la','les','un','une','des','et','ou','de','du','dans','à','pour','avec','est','sont',
+      'der','die','das','ein','eine','und','oder','in','an','auf','für','mit','ist','sind',
+      'il','lo','la','i','gli','le','un','una','e','o','di','in','a','per','con','è','sono',
+      'o','a','os','as','um','uma','e','ou','de','em','para','com','é','são'
+    ]);
+    const candidates=sentence.split(/\s+/).map(tokenCore).filter(Boolean)
+      .filter(w=>w.length>=4 && !stop.has(normalise(w)));
+    const unique=[];
+    for(const w of candidates){
+      if(!unique.some(x=>normalise(x)===normalise(w))) unique.push(w);
+    }
+    return unique.slice(-2);
+  }
+
+  function levelInstruction(){
+    if(selectedLevel==='beginner') return 'Use clear everyday language suitable for CEFR A1-A2. Prefer 5-8 words.';
+    if(selectedLevel==='intermediate') return 'Use natural everyday language suitable for CEFR B1-B2. Prefer 7-10 words.';
+    return 'Use natural colloquial everyday language suitable for CEFR C1-C2, including authentic phrasing learners may not often meet in textbooks. Avoid literary or pompous language. Prefer 8-12 words.';
+  }
+
+  function buildPrompt(theme){
+    const japaneseRules=isJapanese()?`
+JAPANESE-SPECIFIC RULES:
+- Write each sentence in completely natural Japanese WITHOUT artificial spaces.
+- Also provide a "tokens" array containing 5-12 meaningful learner-friendly chunks in the exact spoken order.
+- Use natural chunks: content words, short fixed expressions, or particles sensibly attached to neighbouring words.
+- Do NOT split individual kanji or kana characters merely to create more pieces.
+- The two gapWords must each be exactly one entry from the tokens array.
+- Prefer content-bearing chunks for gapWords, never particles alone.
+`:''
+
+    const arabicRules=isArabic()?`
+ARABIC-SPECIFIC RULES:
+- Use clear Modern Standard Arabic unless the theme strongly calls for natural everyday conversational wording.
+- Use normal Arabic script and punctuation.
+- Do not insert artificial spaces inside Arabic words.
+- Select meaningful content words for the two gaps.
+`:''
+
+    return `
+Create exactly THREE different short sentences in ${targetLanguage.value}.
+
+THEME: ${theme}
+LEVEL: ${selectedLevel}
+LEVEL INSTRUCTION: ${levelInstruction()}
+
+STRICT RULES:
+1. Every sentence must be grammatically complete, natural and clearly related to the theme.
+2. For non-Japanese languages, maximum 12 words per sentence.
+3. Use STANDARD ORTHOGRAPHY, including apostrophes/elisions/contractions wherever required.
+4. Never remove a required apostrophe merely to simplify the exercise.
+5. Avoid proper names where possible.
+6. Make the three sentences noticeably different.
+7. Choose exactly TWO important content words/chunks per sentence for the later gap-fill.
+8. These two items must be central to the theme, not neutral connectors, articles, auxiliaries or weak grammatical words.
+9. Do not add explanations, translations, notes or headings.
+${japaneseRules}
+${arabicRules}
+10. Return ONLY valid JSON.
+
+For Japanese use:
+{"sentences":[
+  {"sentence":"自然な日本語の文。","tokens":["自然な","学習用","チャンク","です"],"gapWords":["自然な","学習用"]},
+  {"sentence":"自然な日本語の文。","tokens":["..."],"gapWords":["...","..."]},
+  {"sentence":"自然な日本語の文。","tokens":["..."],"gapWords":["...","..."]}
+]}
+
+For all other languages use:
+{"sentences":[
+  {"sentence":"Sentence one.","gapWords":["importantword1","importantword2"]},
+  {"sentence":"Sentence two.","gapWords":["importantword1","importantword2"]},
+  {"sentence":"Sentence three.","gapWords":["importantword1","importantword2"]}
+]}
+    `.trim();
+  }
+
+  async function generateExercise(){
+    const theme=themeInput.value.trim();
+    if(!selectedLevel){ notice(tr('selectLevel'),'error'); return; }
+    if(!theme){
+      notice(tr('enterTopic'),'error');
+      themeInput.classList.add('attention');
+      themeInput.focus();
+      return;
+    }
+
+    window.speechSynthesis?.cancel();
+    setLoading(true);
+    $('exercise').style.display='none';
+    $('finalScore').style.display='none';
+    $('gapPanel').style.display='none';
+    $('exerciseIntro').style.display='block';
+    $('exerciseIntro').textContent=tr('generating');
+
+    try{
+      const raw=await callGeminiAPI(buildPrompt(theme));
+      items=parseItems(raw);
+      roundIndex=0;score=0;
+      $('exerciseIntro').textContent=tr('firstTryRule');
+      $('exercise').style.display='block';
+      prepareRound();
+      setTimeout(()=>playCurrentSentence(),250);
+    }catch(err){
+      console.error(err);
+      items=[];
+      $('exercise').style.display='none';
+      $('exerciseIntro').textContent=tr('serverError');
+      notice(tr('serverError'),'error');
+    }finally{
+      setLoading(false);
+    }
+  }
+
+  function prepareRound(){
+    checkCountThisRound=0;
+    selectedWords=[];
+    bankWords=shuffle(makeWordObjects(items[roundIndex]));
+    $('correctFeedback').style.display='none';
+    $('wrongFeedback').style.display='none';
+    $('checkBtn').disabled=false;
+    $('clearSentenceBtn').disabled=false;
+    $('nextBtn').style.display='none';
+    $('revealControls').style.display='none';
+    $('revealedSentence').style.display='none';
+    $('revealedSentence').textContent='';
+    $('showSentenceBtn').disabled=false;
+    updateRoundBadge();
+    renderWords();
+  }
+
+  function updateRoundBadge(){
+    $('roundBadge').textContent=`${tr('sentence')} ${roundIndex+1} ${tr('of')} 3`;
+  }
+
+  function renderWords(){
+    const bank=$('wordBank'), answer=$('answerZone');
+    bank.innerHTML=''; answer.innerHTML='';
+    bankWords.forEach(word=>{
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='word-chip';btn.textContent=word.text;
+      btn.addEventListener('click',()=>{
+        bankWords=bankWords.filter(w=>w.id!==word.id);
+        selectedWords.push(word);
+        $('wrongFeedback').style.display='none';
+        renderWords();
+      });
+      bank.appendChild(btn);
+    });
+    selectedWords.forEach(word=>{
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='word-chip';btn.textContent=word.text;
+      btn.title=tr('clearSentence');
+      btn.addEventListener('click',()=>{
+        selectedWords=selectedWords.filter(w=>w.id!==word.id);
+        bankWords.push(word);
+        $('wrongFeedback').style.display='none';
+        renderWords();
+      });
+      answer.appendChild(btn);
+    });
+    if(selectedWords.length===0){
+      const hint=document.createElement('div');
+      hint.className='empty-hint';hint.textContent=tr('answerEmpty');
+      answer.appendChild(hint);
+    }
+  }
+
+  function playCurrentSentence(){
+    if(!items.length || roundIndex>=items.length) return;
+    if(!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)){
+      notice(tr('noSpeech'),'error'); return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(items[roundIndex].sentence);
+    utterance.lang=voiceLocales[targetLanguage.value] || 'en-GB';
+
+    const baseRate=selectedLevel==='beginner' ? 0.88 : selectedLevel==='intermediate' ? 0.94 : 0.98;
+    const slowdown=Math.min(10,Math.max(0,Number($('slowdown').value)||0))/100;
+    utterance.rate=baseRate*(1-slowdown);
+    utterance.pitch=1;
+
+    const voices=window.speechSynthesis.getVoices();
+    const localePrefix=utterance.lang.split('-')[0].toLowerCase();
+    const preferred=voices.find(v=>(v.lang||'').toLowerCase().startsWith(localePrefix));
+    if(preferred) utterance.voice=preferred;
+    currentUtterance=utterance;
+    notice(tr('playing'),'info');
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function checkSentence(){
+    if(bankWords.length>0 || selectedWords.length===0){
+      notice(tr('incomplete'),'error'); return;
+    }
+    checkCountThisRound++;
+    const learner=selectedWords.map(w=>w.text).join(isJapanese()?'':' ');
+    const correct=normalise(learner)===normalise(items[roundIndex].sentence);
+
+    if(correct){
+      if(checkCountThisRound===1) score++;
+      $('wrongFeedback').style.display='none';
+      $('correctFeedback').style.display='block';
+      $('checkBtn').disabled=true;
+      $('clearSentenceBtn').disabled=true;
+      document.querySelectorAll('#wordBank .word-chip, #answerZone .word-chip').forEach(btn=>btn.disabled=true);
+      $('nextBtn').style.display='inline-block';
+      $('nextBtn').textContent=roundIndex===2 ? tr('finished') : tr('next');
+      notice(tr('correct'),'success');
+    }else{
+      $('correctFeedback').style.display='none';
+      $('wrongFeedback').style.display='block';
+      notice(tr('wrong'),'error');
+
+      // After two unsuccessful checks, allow the learner to reveal the answer.
+      if(checkCountThisRound>=2) $('revealControls').style.display='block';
+    }
+  }
+
+  function revealCorrectSentence(){
+    $('revealedSentence').textContent=`${tr('correctSentence')}: ${items[roundIndex].sentence}`;
+    $('revealedSentence').style.display='block';
+    $('showSentenceBtn').disabled=true;
+  }
+
+  function clearCurrentSentence(){
+    bankWords=shuffle([...bankWords,...selectedWords]);
+    selectedWords=[];
+    $('wrongFeedback').style.display='none';
+    renderWords();
+  }
+
+  function nextRound(){
+    window.speechSynthesis?.cancel();
+    if(roundIndex<2){
+      roundIndex++;
+      prepareRound();
+      setTimeout(()=>playCurrentSentence(),220);
+    }else{
+      showFinalScore();
+    }
+  }
+
+  function updateScoreMessage(){
+    const key=score===3?'score3':score===2?'score2':score===1?'score1':'score0';
+    $('scoreMessage').textContent=tr(key);
+  }
+
+  function showFinalScore(){
+    $('exercise').style.display='none';
+    $('finalScore').style.display='block';
+    $('scoreNumber').textContent=`${score}/3`;
+    updateScoreMessage();
+    $('finalScore').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function makeGapParts(item){
+    if(isJapanese()){
+      const targets=item.gapWords;
+      const used=[false,false];
+      return item.tokens.map(token=>{
+        let idx=-1;
+        for(let i=0;i<targets.length;i++){
+          if(!used[i] && token===targets[i]){ idx=i; break; }
+        }
+        if(idx>=0){
+          used[idx]=true;
+          return {type:'gap',index:idx,before:'',after:'',answer:token};
+        }
+        return {type:'text',text:token};
+      });
+    }
+
+    const sentence=item.sentence;
+    const gapWords=item.gapWords;
+    const targets=gapWords.map(normalise);
+    const seen=[false,false];
+    const tokens=sentence.split(/(\s+)/);
+
+    return tokens.map(token=>{
+      if(/^\s+$/.test(token)) return {type:'text',text:token};
+
+      const core=tokenCore(token);
+      const norm=normalise(core);
+      let idx=-1;
+
+      for(let i=0;i<targets.length;i++){
+        if(!seen[i] && norm===targets[i]){ idx=i; break; }
+      }
+
+      if(idx===-1) return {type:'text',text:token};
+
+      seen[idx]=true;
+      const start=token.indexOf(core);
+      const before=start>=0?token.slice(0,start):'';
+      const after=start>=0?token.slice(start+core.length):'';
+
+      return {type:'gap',index:idx,before,after,answer:core};
+    });
+  }
+
+  function renderGapExercise(preserveValues=false){
+    const saved={};
+    if(preserveValues){
+      document.querySelectorAll('.gap-input').forEach(inp=>saved[inp.dataset.key]=inp.value);
+    }
+    const wrap=$('gapCards');
+    wrap.innerHTML='';
+    items.forEach((item,sentenceIndex)=>{
+      const card=document.createElement('div');
+      card.className='gap-card';
+      const label=document.createElement('div');
+      label.className='gap-number';
+      label.textContent=`${tr('sentence')} ${sentenceIndex+1}`;
+      card.appendChild(label);
+
+      const sentence=document.createElement('div');
+      sentence.className='gap-sentence';
+      const parts=makeGapParts(item);
+      parts.forEach(part=>{
+        if(part.type==='text'){
+          sentence.appendChild(document.createTextNode(part.text));
+        }else{
+          sentence.appendChild(document.createTextNode(part.before));
+          const inp=document.createElement('input');
+          inp.type='text';inp.className='gap-input';
+          inp.autocomplete='off';inp.spellcheck=false;
+          inp.dataset.sentence=sentenceIndex;
+          inp.dataset.gap=part.index;
+          inp.dataset.answer=part.answer;
+          inp.dataset.key=`${sentenceIndex}-${part.index}`;
+          inp.setAttribute('aria-label',`${tr('sentence')} ${sentenceIndex+1}`);
+          if(saved[inp.dataset.key]) inp.value=saved[inp.dataset.key];
+          sentence.appendChild(inp);
+          sentence.appendChild(document.createTextNode(part.after));
+        }
+      });
+      card.appendChild(sentence);
+
+      const feedback=document.createElement('div');
+      feedback.id=`gap-feedback-${sentenceIndex}`;
+      feedback.className='gap-feedback';
+      card.appendChild(feedback);
+
+      const answer=document.createElement('div');
+      answer.id=`gap-answer-${sentenceIndex}`;
+      answer.className='gap-answer';
+      answer.textContent=`${tr('gapAnswer')}: ${item.sentence}`;
+      card.appendChild(answer);
+
+      wrap.appendChild(card);
+    });
+  }
+
+  function showGapExercise(){
+    $('gapPanel').style.display='block';
+    renderGapExercise(false);
+    $('gapSummary').style.display='none';
+    $('gapPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function checkGaps(){
+    let sentenceScores=0;
+    items.forEach((item,i)=>{
+      const inputs=[...document.querySelectorAll(`.gap-input[data-sentence="${i}"]`)];
+      let allCorrect=inputs.length===2;
+      inputs.forEach(inp=>{
+        const ok=normalise(inp.value)===normalise(inp.dataset.answer);
+        inp.classList.toggle('correct',ok);
+        inp.classList.toggle('wrong',!ok);
+        if(!ok) allCorrect=false;
+      });
+      const fb=$(`gap-feedback-${i}`);
+      fb.className='gap-feedback '+(allCorrect?'success':'error');
+      fb.textContent=allCorrect?tr('gapCorrect'):tr('gapWrong');
+      if(allCorrect){
+        sentenceScores++;
+        $(`gap-answer-${i}`).style.display='none';
+      }else{
+        // In Exercise 2 the correct sentence is available after an attempt.
+        $(`gap-answer-${i}`).style.display='block';
+      }
+    });
+    $('gapSummary').textContent=`${tr('gapScore')}: ${sentenceScores}/3`;
+    $('gapSummary').style.display='block';
+  }
+
+  function clearGaps(){
+    document.querySelectorAll('.gap-input').forEach(inp=>{
+      inp.value='';inp.classList.remove('correct','wrong');
+    });
+    document.querySelectorAll('.gap-feedback,.gap-answer').forEach(el=>el.style.display='none');
+    $('gapSummary').style.display='none';
+  }
+
+  function resetExerciseOnly(){
+    window.speechSynthesis?.cancel();
+    items=[];roundIndex=0;score=0;checkCountThisRound=0;bankWords=[];selectedWords=[];
+    $('exercise').style.display='none';
+    $('finalScore').style.display='none';
+    $('gapPanel').style.display='none';
+    $('exerciseIntro').style.display='block';
+    $('exerciseIntro').textContent=tr('waiting');
+  }
+
+  function clearEverything(){
+    resetExerciseOnly();
+    selectedLevel='';
+    themeInput.value='';
+    themeInput.classList.add('attention');
+    $('slowdown').value='0';$('slowdownValue').textContent='0%';
+    document.querySelectorAll('.level,.example').forEach(btn=>btn.classList.remove('selected'));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  uiLanguage.addEventListener('change',applyLanguage);
+  themeInput.addEventListener('focus',()=>themeInput.classList.remove('attention'),{once:true});
+  themeInput.addEventListener('input',()=>{
+    themeInput.classList.remove('attention');
+    document.querySelectorAll('.example').forEach(b=>b.classList.remove('selected'));
+  });
+
+  document.querySelectorAll('.level').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.level').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedLevel=btn.dataset.level;
+      resetExerciseOnly();
+    });
+  });
+
+  document.querySelectorAll('.example').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.example').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      themeInput.value=btn.dataset.theme;
+      themeInput.classList.remove('attention');
+      resetExerciseOnly();
+    });
+  });
+
+  targetLanguage.addEventListener('change',()=>{applyTargetDirection();resetExerciseOnly();});
+  $('generateBtn').addEventListener('click',generateExercise);
+  $('listenBtn').addEventListener('click',playCurrentSentence);
+  $('slowdown').addEventListener('input',()=>{$('slowdownValue').textContent=`${$('slowdown').value}%`;});
+  $('checkBtn').addEventListener('click',checkSentence);
+  $('clearSentenceBtn').addEventListener('click',clearCurrentSentence);
+  $('showSentenceBtn').addEventListener('click',revealCorrectSentence);
+  $('nextBtn').addEventListener('click',nextRound);
+  $('continueGapBtn').addEventListener('click',showGapExercise);
+  $('checkGapsBtn').addEventListener('click',checkGaps);
+  $('clearGapsBtn').addEventListener('click',clearGaps);
+  $('clearBtn').addEventListener('click',clearEverything);
+
+  if('speechSynthesis' in window) window.speechSynthesis.getVoices();
+  applyLanguage();
+});
+</script>
+</body>
+</html>
